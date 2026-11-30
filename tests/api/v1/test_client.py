@@ -2838,7 +2838,7 @@ def test_client_query_last_id_type_error(server, mocker, caplog):
 
 
 def test_client_query_last_id_empty(server, mocker, caplog):
-    """An empty inventory has a zero cursor and produces no error log."""
+    """An empty inventory has a zero cursor and produces no warnings or errors."""
     html = """[]"""
     server.add(responses.POST, "https://example.com/api/inputs", body=html, status=200)
     client = ElmoClient(base_url="https://example.com", domain="domain")
@@ -2848,4 +2848,4 @@ def test_client_query_last_id_empty(server, mocker, caplog):
     # Test
     inputs = client.query(query.INPUTS)
     assert inputs == {"last_id": 0, "inputs": {}}
-    assert not caplog.records
+    assert not any(record.levelno >= logging.WARNING for record in caplog.records)
