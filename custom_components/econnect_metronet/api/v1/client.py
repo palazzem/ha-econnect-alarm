@@ -728,10 +728,9 @@ class ElmoClient:
             items: dict[int, dict[str, Any]] = {}
 
             try:
-                # Determine the last_id by finding the maximum Id in the list
-                last_id = max(entry["Id"] for entry in entries)
-            except (TypeError, ValueError) as err:
-                _LOGGER.error("Client | Could not determine max Id from entries, defaulting to 0.")
+                last_id = max((entry["Id"] for entry in entries), default=0)
+            except TypeError as err:
+                _LOGGER.error("Client | Could not determine max Id for %s, defaulting to 0.", key_group)
                 _LOGGER.debug(f"Client | Error: {err} | Entries: {entries}")
                 last_id = 0
 

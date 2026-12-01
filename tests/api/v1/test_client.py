@@ -2808,7 +2808,7 @@ def test_client_query_last_id_unordered(server, mocker):
     assert inputs["last_id"] == 5
 
 
-def test_client_query_last_id_type_error(server, mocker):
+def test_client_query_last_id_type_error(server, mocker, caplog):
     """Should default last_id to 0 if a TypeError occurs during max()."""
     html = """[
        {
@@ -2834,10 +2834,11 @@ def test_client_query_last_id_type_error(server, mocker):
     # Test
     inputs = client.query(query.INPUTS)
     assert inputs["last_id"] == 0
+    assert "Could not determine max Id for inputs" in caplog.text
 
 
-def test_client_query_last_id_value_error_empty(server, mocker):
-    """Should default last_id to 0 if the entries list is empty (ValueError)."""
+def test_client_query_last_id_empty(server, mocker, caplog):
+    """An empty inventory has a zero cursor and produces no warnings or errors."""
     html = """[]"""
     server.add(responses.POST, "https://example.com/api/inputs", body=html, status=200)
     client = ElmoClient(base_url="https://example.com", domain="domain")
@@ -2846,4 +2847,5 @@ def test_client_query_last_id_value_error_empty(server, mocker):
     client._get_descriptions.return_value = {}
     # Test
     inputs = client.query(query.INPUTS)
-    assert inputs["last_id"] == 0
+    assert inputs == {"last_id": 0, "inputs": {}}
+    assert not any(record.levelno >= logging.WARNING for record in caplog.records)
