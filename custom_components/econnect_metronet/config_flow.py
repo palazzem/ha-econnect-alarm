@@ -35,7 +35,6 @@ class EconnectConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     """Handle a config flow for E-connect Alarm."""
 
     VERSION = 3
-    CONNECTION_CLASS = config_entries.CONN_CLASS_CLOUD_POLL
 
     @staticmethod
     @callback
